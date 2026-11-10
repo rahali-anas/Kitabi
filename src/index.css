@@ -207,7 +207,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 24px 16px;
-  background: var(--paper-0);
+  background: var(--paper-4);
   border-right: 1px solid var(--line);
   overflow-y: auto;
 }
@@ -545,7 +545,7 @@
   justify-content: space-between; 
   gap: 20px; 
   padding: 22px 0; 
-  border-bottom: 1px solid var(--line); 
+  
 }
 .q-continue-info { 
   flex: 1; 
@@ -1000,8 +1000,8 @@ body.focus-mode .q-journal-body .bn-editor {
    Reminders & Search
    ═══════════════════════════════════════════════ */
 
-.q-reminder-name { color: var(--ink-2); font-style: italic; border-bottom: 1px dotted var(--ink-3); }
-.q-reminder-where { color: var(--ink-3); font-size: 12px; }
+.q-reminder-name { color: var(--ink-4); font-style: italic; border-bottom: 1px dotted var(--ink-3); }
+.q-reminder-where { color: var(--ink-4); font-size: 12px; }
 
 .q-search-backdrop { position: fixed; inset: 0; z-index: 120; background: rgba(0, 0, 0, 0.35); display: flex; align-items: flex-start; justify-content: center; padding: 12vh 20px 20px; animation: q-fade var(--dur-2) var(--ease) both; }
 .dark .q-search-backdrop { background: rgba(0, 0, 0, 0.65); }
@@ -1261,7 +1261,12 @@ body.focus-mode .q-journal-body .bn-editor {
    Index
    ═══════════════════════════════════════════════ */
 
-.q-index-section { margin: 10px; }
+.q-index-section { 
+  margin: 10px; 
+  padding: 20px;
+  background: var(--paper-4);
+  border-radius: 5px;
+}
 .q-index-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

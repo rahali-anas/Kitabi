@@ -59,7 +59,7 @@ export function Notes({ projectId }: { projectId: string }) {
     <div >
       <div className="q-page-head">
         <h2 className="q-page-title">
-          World Notes
+          Notes
           <span className="count">{notes?.length ?? 0}</span>
         </h2>
         <button className="q-btn q-btn-primary" onClick={openNew}>

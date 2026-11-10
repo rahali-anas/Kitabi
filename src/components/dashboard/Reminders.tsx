@@ -110,7 +110,7 @@ export function Reminders({ projectId }: { projectId: string }) {
   };
 
   return (
-    <div className="q-files-section">
+    <div className="q-index-section">
       <div className="q-files-head">
         <span className="q-files-head-label">Reminders</span>
         <span className="q-files-head-meta">

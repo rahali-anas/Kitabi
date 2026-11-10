@@ -160,6 +160,7 @@ export function Manuscript({ projectId }: { projectId: string }) {
 
   if (chapters.length === 0) {
     return (
+    <div>
       <div className="q-ms-page">
         <div className="q-ms-empty-stack">
           <p style={{ marginBottom: 16 }}>No chapters yet. Begin your manuscript.</p>
@@ -168,11 +169,21 @@ export function Manuscript({ projectId }: { projectId: string }) {
           </button>
         </div>
       </div>
+    </div>
     );
   }
 
   return (
-    <div className="q-ms-page">
+    <div>    
+      <div className="q-page-head">
+        <h2 className="q-page-title">
+          Index
+          <span className="count">
+            {chapters.length} chapters
+          </span>
+        </h2>
+      </div>
+      <div className="q-ms-page">
       <div className="q-ms-drawer">
         {isScrollable && (
           <div className="q-ms-scrollbar-track">
@@ -222,5 +233,6 @@ export function Manuscript({ projectId }: { projectId: string }) {
         )}
       </div>
     </div>
+  </div>
   );
 }

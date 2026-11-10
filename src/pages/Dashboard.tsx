@@ -104,8 +104,13 @@ export function Dashboard({ projectId }: { projectId: string }) {
 
   return (
     <div>
+      <div className="q-page-head">
+        <h2 className="q-page-title">
+          Dashboard          
+        </h2>
+      </div>
       {/* ── Continue Writing ────────────────────────── */}
-      <div className="q-files-section">
+      <div className="q-index-section">
         <div className="q-files-head">
           <span className="q-files-head-label">Continue Writing</span>
         </div>
@@ -137,9 +142,9 @@ export function Dashboard({ projectId }: { projectId: string }) {
       </div>
      {/* ── Reminders ───────────────────────────────── */}
       <Reminders projectId={projectId} />
-
+  
       {/* ── Stats ───────────────────────────────────── */}
-      <div className="q-files-section">
+      <div className="q-index-section">
         <div className="q-files-head">
           <span className="q-files-head-label">Overview</span>
         </div>
@@ -182,7 +187,7 @@ export function Dashboard({ projectId }: { projectId: string }) {
       </div>
 
       {/* ── Recent Chapters ─────────────────────────── */}
-      <div className="q-files-section">
+      <div className="q-index-section">
         <div className="q-files-head">
           <span className="q-files-head-label">Recent Chapters</span>
           <button
@@ -228,7 +233,7 @@ export function Dashboard({ projectId }: { projectId: string }) {
       </div>
 
       {/* ── Quick Jump ──────────────────────────────── */}
-      <div className="q-files-section">
+      <div className="q-index-section">
         <div className="q-files-head">
           <span className="q-files-head-label">Quick Jump</span>
         </div>
