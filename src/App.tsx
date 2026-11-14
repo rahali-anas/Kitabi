@@ -232,11 +232,13 @@ function App() {
               (n) => n.key !== 'lore' || activeProject.hasPowerSystem
             ).map((n) => (
               <button
+              
                 key={n.key}
                 onClick={() => setView(n.key)}
                 className={`q-nav-btn ${view === n.key ? 'active' : ''}`}
               >
                 {n.label}
+                
               </button>
             ))}
           </nav>
@@ -274,22 +276,12 @@ function App() {
           ) : (
             <>
               {view === 'dashboard' && <Dashboard projectId={activeProject.id} />}
-              {view === 'manuscript' && (
-                <Manuscript projectId={activeProject.id} />
-              )}
-              {view === 'characters' && (
-                <Characters projectId={activeProject.id} />
-              )}
-              {view === 'storylines' && (
-                <Storylines projectId={activeProject.id} />
-              )}
+              {view === 'manuscript' && (<Manuscript projectId={activeProject.id} />)}
+              {view === 'characters' && (<Characters projectId={activeProject.id} />)}
+              {view === 'storylines' && (<Storylines projectId={activeProject.id} />)}
               {view === 'notes' && <Notes projectId={activeProject.id} />}
-              {view === 'index' && (
-                <Index projectId={activeProject.id} />
-              )}
-              {view === 'lore' && (
-                <PowerSystemPage projectId={activeProject.id} />
-              )}
+              {view === 'index' && (<Index projectId={activeProject.id} />)}
+              {view === 'lore' && (<PowerSystemPage projectId={activeProject.id} />)}
             </>
           )}
         </main>
