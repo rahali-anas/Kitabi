@@ -22,7 +22,7 @@ import { StorylineModal } from '@/components/storylines/StorylineModal';
 import { SearchModal } from '@/components/search/SearchModal';
 import { ConfirmModal } from '@/components/ui-q/ConfirmModal';
 import { confirmManager, type ConfirmOptions } from '@/lib/confirm';
-import { ToastContainer } from '@/lib/toast';
+import { ToastContainer, toast } from '@/lib/toast';
 import {
   Folder,
   Moon,
@@ -254,7 +254,7 @@ function App() {
           </button>
           <button
             className="q-icon-btn"
-            onClick={() => alert('Calendar coming next')}
+            onClick={() => toast('Calendar coming next')}
             title="Calendar"
           >
             <CalendarIcon className="w-4 h-4" />

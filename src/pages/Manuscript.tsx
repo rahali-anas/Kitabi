@@ -34,6 +34,7 @@ function SortableTab({ c, isActive, onClick }: { c: any; isActive: boolean; onCl
   return (
     <button
       ref={setNodeRef}
+      data-id={c.id}
       style={style}
       {...attributes}
       {...listeners}
@@ -177,7 +178,7 @@ export function Manuscript({ projectId }: { projectId: string }) {
     <div>    
       <div className="q-page-head">
         <h2 className="q-page-title">
-          Index
+          Manuscript
           <span className="count">
             {chapters.length} chapters
           </span>

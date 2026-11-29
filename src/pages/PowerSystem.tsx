@@ -522,8 +522,13 @@ function PowerEditorModal({
           </Button>
           <Button
             variant="outline"
-            onClick={() => {
-              if (!confirm('Clear System?')) return;
+            onClick={async () => {
+              const ok = await confirmManager.confirm({
+                title: 'Clear System',
+                message: 'Clear the power system? Its name, categories and rules will be removed.',
+                confirmLabel: 'Clear',
+              });
+              if (!ok) return;
               onSave(emptySystem(projectId));
             }}
           >

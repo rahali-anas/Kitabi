@@ -48,12 +48,13 @@ function WikiLinkRender(props: {
   };
 
   if (isBroken) {
-    return <span className="q-wiki-broken">[[{target}]]</span>;
+    // The user typed the brackets, so only the name is underlined.
+    return <span className="q-wiki-broken">{target}</span>;
   }
 
   return (
     <span className="q-wiki-link" onClick={onClick}>
-      [[{target}]]
+      {target}
     </span>
   );
 }
@@ -73,5 +74,9 @@ export const WikiLinkInline = createReactInlineContentSpec(
       const kind = props.inlineContent.props.kind;
       return <WikiLinkRender target={target} kind={kind} />;
     },
+    // Plain text for exported HTML / copy-paste: keep the `[[...]]` syntax.
+    toExternalHTML: (props) => (
+      <span>{`[[${props.inlineContent.props.target}]]`}</span>
+    ),
   }
 );

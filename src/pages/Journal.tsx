@@ -36,7 +36,7 @@ function countWordsInDoc(blocks: any[]): number {
 }
 
 export function Journal({ projectId }: { projectId: string }) {
-  const { setFocusMode } = useUIStore();
+  const { setFocusMode, theme } = useUIStore();
   const editor = useCreateBlockNote({ schema });
   const [rowId, setRowId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -132,7 +132,7 @@ export function Journal({ projectId }: { projectId: string }) {
       <div className="q-journal-body">
         <BlockNoteView
           editor={editor}
-          theme="light"
+          theme={theme}
           onChange={scheduleSave}
           sideMenu={false}
         />

@@ -8,6 +8,7 @@ import { BookCard, MODULES, type Module } from './BookCard';
 import { NewProjectModal } from './NewProjectModal';
 import { WelcomeBackground } from './WelcomeBackground';
 import { confirmManager } from '@/lib/confirm';
+import { toast } from '@/lib/toast';
 
 function timeAgo(ts: number) {
   const m = Math.floor((Date.now() - ts) / 60000);
@@ -97,7 +98,7 @@ export function WelcomeScreen() {
         
         {/* Top-right controls */}
         <div style={{ position: 'absolute', top: 24, right: 24, display: 'flex', gap: 14, zIndex: 10 }}>
-          <button className="q-icon-btn" onClick={() => alert('Calendar coming next')} title="Calendar">
+          <button className="q-icon-btn" onClick={() => toast('Calendar coming next')} title="Calendar">
             <CalendarIcon className="w-4 h-4" />
           </button>
           <button className="q-icon-btn" onClick={toggleTheme} title="Toggle theme">

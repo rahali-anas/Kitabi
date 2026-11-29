@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -40,6 +40,7 @@ export function CharacterModal({ open, onClose, projectId, editing }: Props) {
   const [form, setForm] = useState(EMPTY);
   const [powers, setPowers] = useState<string[]>([]);
   const [powerInput, setPowerInput] = useState('');
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -133,9 +134,7 @@ export function CharacterModal({ open, onClose, projectId, editing }: Props) {
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() =>
-                    document.getElementById('char-portrait-input')?.click()
-                  }
+                  onClick={() => fileInputRef.current?.click()}
                 >
                   Choose Image
                 </Button>
@@ -147,7 +146,7 @@ export function CharacterModal({ open, onClose, projectId, editing }: Props) {
                   Clear
                 </Button>
                 <input
-                  id="char-portrait-input"
+                  ref={fileInputRef}
                   type="file"
                   accept="image/*"
                   className="hidden"

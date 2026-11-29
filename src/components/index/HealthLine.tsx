@@ -7,7 +7,7 @@ function countWords(text: string): number {
   if (!text) return 0;
   return text.trim().split(/\s+/).filter(Boolean).length;
 }
-``
+
 interface HealthData {
   emptyChapters: number;
   unusedCharacters: number;
@@ -106,7 +106,10 @@ export function HealthLine({ projectId }: { projectId: string }) {
             n={health.emptyChapters}
             label={`empty chapter${health.emptyChapters === 1 ? '' : 's'}`}
           />
-          
+          <Stat
+            n={health.unusedCharacters}
+            label={`unused character${health.unusedCharacters === 1 ? '' : 's'}`}
+          />
           <Stat
             n={health.brokenLinks}
             label={`broken link${health.brokenLinks === 1 ? '' : 's'}`}

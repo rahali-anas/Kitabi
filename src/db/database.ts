@@ -134,6 +134,8 @@ export class StoryDatabase extends Dexie {
       powerSystems: 'id, projectId',
     });
     
+    // v3 adds the `type` index (and the required `type` field) to projects.
+    // It must NOT wipe user data: backfill `type` for legacy rows instead.
     this.version(3)
       .stores({
         projects: 'id, name, updatedAt, type',
@@ -145,12 +147,12 @@ export class StoryDatabase extends Dexie {
         powerSystems: 'id, projectId',
       })
       .upgrade(async (tx) => {
-        await tx.table('chapters').clear();
-        await tx.table('characters').clear();
-        await tx.table('storylines').clear();
-        await tx.table('notes').clear();
-        await tx.table('powerSystems').clear();
-        await tx.table('projects').clear();
+        await tx
+          .table('projects')
+          .toCollection()
+          .modify((p: Project) => {
+            if (!p.type) p.type = 'story';
+          });
       });
 
     this.version(4).stores({

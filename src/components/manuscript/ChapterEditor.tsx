@@ -107,6 +107,7 @@ const EMPTY_PICKER: WikiPickerState = {
 export function ChapterEditor({ chapterId }: { chapterId: string }) {
   const chapter = useLiveQuery(() => db.chapters.get(chapterId), [chapterId]);
   const editor = useCreateBlockNote({ schema });
+  const theme = useUIStore((s) => s.theme);
   const editorRef = useRef(editor);
   editorRef.current = editor;
 
@@ -116,6 +117,8 @@ export function ChapterEditor({ chapterId }: { chapterId: string }) {
   const [picker, setPicker] = useState<WikiPickerState>(EMPTY_PICKER);
   const titleRef = useRef('');
   const saveTimer = useRef<number | null>(null);
+  // Only data read from this chapter may be written back to it.
+  const dirtyRef = useRef(false);
 
   useEffect(() => {
     if (!chapter || loaded) return;
@@ -132,11 +135,15 @@ export function ChapterEditor({ chapterId }: { chapterId: string }) {
     setLoaded(true);
   }, [chapter, editor, loaded]);
 
-  // Flush on unmount
+  // Flush on unmount. Only when this chapter was actually edited: a remount
+  // (e.g. switching chapters) must never write the fresh editor's empty
+  // document over the stored body.
   useEffect(() => {
     return () => {
       if (saveTimer.current) {
         window.clearTimeout(saveTimer.current);
+        saveTimer.current = null;
+        if (!dirtyRef.current) return;
         const body = JSON.stringify(editorRef.current.document);
         void db.chapters.update(chapterId, {
           title: titleRef.current || 'Untitled Chapter',
@@ -267,9 +274,16 @@ export function ChapterEditor({ chapterId }: { chapterId: string }) {
   };
 
   const scheduleSave = (overrideTitle?: string) => {
+    dirtyRef.current = true;
     setSaving(true);
     if (saveTimer.current) window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(async () => {
+      saveTimer.current = null;
+      // Never write content the editor never loaded for this chapter.
+      if (!dirtyRef.current) {
+        setSaving(false);
+        return;
+      }
       const body = JSON.stringify(editor.document);
       const t = overrideTitle !== undefined ? overrideTitle : titleRef.current;
       await db.chapters.update(chapterId, {
@@ -350,7 +364,7 @@ export function ChapterEditor({ chapterId }: { chapterId: string }) {
 
       <BlockNoteView
         editor={editor}
-        theme="light"
+        theme={theme}
         onChange={() => scheduleSave()}
         sideMenu={false}
       />

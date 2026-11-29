@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DeepSeek peak guard",
+    "description": "Shows DeepSeek V4 peak / off-peak pricing in a status line under the message composer: the current phase, the countdown to the next switch, and the queue of prompts you hold until off-peak sends them by itself. The same line watches your account balance and turns into a warning below a threshold you set in its panel. Peak hours are Beijing time Monday-Friday 09:00-12:00 and 14:00-18:00, excluding Chinese public holidays; off-peak is half price. Use /peak to print the state, /peak pause to hold every prompt, /peak resume to send the queue now, and /peak <text> to hold a prompt; the agent tool deepseek_peak_guard does the same. Prompts are held, not throttled: the plugin never interrupts a running turn, and the Host sends held prompts itself once off-peak starts, while the status page must be open for the countdown and the balance warning to refresh."
+  }
+}
