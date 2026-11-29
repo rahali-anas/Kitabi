@@ -1,7 +1,0 @@
-# DeepSeek Peak Guard: the bundle's own plugin row.
-# The Host entry keeps the pricing, balance, and queue state; the Client module
-# renders the composer-dock status bar and answers its calls.
-- insert:
-    - id: deepseek-peak-guard
-      name: '@local/deepseek-peak-guard'
-      config: {}
