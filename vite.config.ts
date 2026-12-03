@@ -1,14 +1,52 @@
-import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
-import tailwindcss from '@tailwindcss/vite';
-import path from 'node:path';
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig({
-  base: '/Kitabi/',
-  plugins: [react(), tailwindcss()],
-  resolve: {
-    alias: {
-      '@': path.resolve(import.meta.dirname, './src'),
+  plugins: [
+    react(),
+    tailwindcss(),
+    VitePWA({
+      registerType: "autoUpdate",
+      injectRegister: "auto",
+      includeAssets: ["favicon.svg"],
+      manifest: {
+        name: "Kitabi",
+        short_name: "Kitabi",
+        description: "A private, offline-first writing station.",
+        theme_color: "#f3eee3",
+        background_color: "#f3eee3",
+        display: "standalone",
+        start_url: "/",
+        icons: [
+          {
+            src: "/favicon.svg",
+            sizes: "any",
+            type: "image/svg+xml",
+            purpose: "any",
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,svg,woff2}"],
+        navigateFallback: "/index.html",
+      },
+    }),
+  ],
+  server: {
+    watch: {
+      ignored: [
+        "**/.tmp/**",
+        "**/.npm-cache/**",
+        "**/dist/**",
+        "**/*.tmpdir/**",
+        "**/*.tmpdir",
+      ],
     },
+  },
+  build: {
+    target: "es2022",
+    chunkSizeWarningLimit: 1600,
   },
 });
