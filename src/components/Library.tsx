@@ -357,16 +357,9 @@ export function Library() {
                     onClick={() => void openProject(project)}
                   >
                     <span className="project-title">{project.name}</span>
-                    <span className="project-format">
-                      {project.type === "story"
-                        ? "A story"
-                        : project.type === "diary"
-                          ? "A diary"
-                          : "A journal"}
-                    </span>
                   </button>
                   <p className="project-last-opened">
-                    {formatRelativeTime(project.updatedAt)}
+                    Last Opened : {formatRelativeTime(project.updatedAt)}
                   </p>
                   <div className="project-actions">
                     {project.type === "story" ? (

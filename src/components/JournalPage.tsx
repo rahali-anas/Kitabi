@@ -91,7 +91,7 @@ function JournalShellInner({ projectId }: { projectId: string }) {
         <header className="journal-masthead">
           <button type="button" className="brand-home" onClick={goToLibrary}>
             <span className="brand-mark" aria-hidden="true">
-              K
+            ك
             </span>
             <span>
               <span className="brand-name">Kitabi</span>
