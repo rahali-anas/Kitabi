@@ -14,6 +14,7 @@ export default defineConfig({
       manifest: {
         name: "Kitabi",
         short_name: "Kitabi",
+        
         description: "A private, offline-first writing station.",
         theme_color: "#f3eee3",
         background_color: "#f3eee3",
@@ -34,6 +35,7 @@ export default defineConfig({
       },
     }),
   ],
+  base: '/Kitabi/',
   server: {
     watch: {
       ignored: [
