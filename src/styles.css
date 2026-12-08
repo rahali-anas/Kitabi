@@ -53,6 +53,10 @@
   --line-soft: rgba(53, 43, 31, 0.1);
   --line-strong: rgba(53, 43, 31, 0.36);
   --folio-ink: #928673;
+  --gold: #9a7b4f;
+  --gold-soft: rgba(154, 123, 79, 0.12);
+  /* A desaturated paper grain, kept at a few percent so it reads as texture. */
+  --paper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.05' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='0.04'/%3E%3C/svg%3E");
   --accent: #8c3d2b;
   --accent-soft: rgba(140, 61, 43, 0.1);
   --accent-contrast: #faf5e9;
@@ -142,6 +146,8 @@
   --line-soft: rgba(235, 222, 201, 0.09);
   --line-strong: rgba(235, 222, 201, 0.38);
   --folio-ink: #70675c;
+  --gold: #d4b789;
+  --gold-soft: rgba(212, 183, 137, 0.14);
   --accent: #df9a80;
   --accent-soft: rgba(223, 154, 128, 0.12);
   --accent-contrast: #1b1510;
@@ -1211,23 +1217,29 @@ html.theme-fading body * {
 
 .library-intro {
   max-width: 44rem;
-  padding-bottom: clamp(3rem, 7vh, 6rem);
+  padding-bottom: clamp(1.6rem, 3.5vh, 2.6rem);
 }
 
 .library-intro .lede {
   max-width: 34rem;
 }
 
-/*.module-list {
-  border-top: 1px solid var(--line-strong);
-  
-}*/
+.module-list {
+  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
 
 .module-row {
+  --module-numeral-width: 1.7rem;
+  --module-gap: clamp(0.9rem, 1.5vw, 1.35rem);
   position: relative;
-  border-left: 2px solid var(--line);
-  margin-bottom: var(--space-3);
-  padding: 0.5rem 0.75rem\\\
+  margin-inline: calc(var(--space-3) * -1);
+  padding-inline: var(--space-3);
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.2s ease-in-out;
+}
+
+.module-row:hover {
+  background-color: var(--paper-raised);
 }
 
 .module-row:last-child {
@@ -1236,9 +1248,9 @@ html.theme-fading body * {
 
 .module-open {
   display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr) auto;
-  gap: var(--space-3);
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4);
+  align-items: center;
   width: 100%;
   padding: clamp(1.6rem, 3.6vw, 2.8rem) 0 1.2rem;
   border: 0;
@@ -1247,28 +1259,44 @@ html.theme-fading body * {
   text-align: left;
 }
 
-.module-open:hover .module-title {
+.module-row:hover .module-title {
   color: var(--accent);
 }
 
-.module-open:hover .module-heading::after {
-  transform: scaleX(1);
+/* Numeral · rule · title read as a table-of-contents entry. */
+.module-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  min-width: 0;
+  max-width: 46rem;
+}
+
+.module-lead {
+  display: flex;
+  align-items: center;
+  gap: var(--module-gap);
+  min-width: 0;
 }
 
 .module-numeral {
+  flex: none;
+  width: var(--module-numeral-width);
   color: var(--accent);
   font-family: var(--font-display);
   font-size: 1.1rem;
   font-style: italic;
   letter-spacing: 0.04em;
   line-height: 1.35;
+  text-align: center;
 }
 
-.module-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 0.8rem;
-  max-width: 46rem;
+.module-divider {
+  flex: none;
+  align-self: stretch;
+  width: 1px;
+  min-height: 2.4rem;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .module-title {
@@ -1276,6 +1304,7 @@ html.theme-fading body * {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.75rem;
+  min-width: 0;
   font-family: var(--font-display);
   font-size: clamp(2rem, 3.8vw, 3.7rem);
   line-height: 1;
@@ -1294,6 +1323,7 @@ html.theme-fading body * {
 
 .module-description {
   max-width: 44ch;
+  padding-left: calc(var(--module-numeral-width) + 2 * var(--module-gap) + 1px);
   color: var(--ink-muted);
   font-size: var(--text-sm);
   line-height: 1.65;
@@ -1303,22 +1333,34 @@ html.theme-fading body * {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding-top: 0.55rem;
   color: var(--ink-muted);
 }
 
 .module-count {
+  color: var(--ink);
   font-size: var(--text-xs);
-  letter-spacing: 0.07em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   white-space: nowrap;
+}
+
+.module-arrow {
+  flex: none;
+  transition: transform 0.2s ease-in-out;
+}
+
+.module-row:hover .module-arrow {
+  transform: translateX(0.3rem);
 }
 
 .module-actions {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: 0 0 1.25rem 4.5rem;
+  padding: 0 0 1.25rem
+    calc(var(--module-numeral-width) + 2 * var(--module-gap) + 1px);
 }
 
 .module-rule {
@@ -1329,6 +1371,31 @@ html.theme-fading body * {
 
 .module-icon {
   color: var(--ink-faint);
+}
+
+.module-new {
+  --btn-bg: var(--gold-soft);
+  --btn-border: color-mix(in srgb, var(--gold) 32%, transparent);
+  padding: 0.42rem 0.8rem;
+  border-color: color-mix(in srgb, var(--gold) 32%, transparent);
+  color: var(--ink-soft);
+}
+
+.module-new:hover {
+  --btn-bg: color-mix(in srgb, var(--gold) 20%, transparent);
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.module-new-icon {
+  color: var(--gold);
+  opacity: 1;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.module-new:hover .module-new-icon {
+  opacity: 0.62;
 }
 
 .library-footnote {
@@ -5100,6 +5167,23 @@ html.theme-fading body * {
 }
 
 /* --------------------------------------------------------------------------
+   Paper grain
+   -------------------------------------------------------------------------- */
+
+/* One low-opacity noise layer on the app's paper, never on the type itself. */
+body,
+.library,
+.story-shell,
+.journal-shell,
+.diary-shell,
+.focus-shell {
+  background-color: var(--paper);
+  background-image: var(--paper-grain);
+  background-repeat: repeat;
+  background-size: 150px 150px;
+}
+
+/* --------------------------------------------------------------------------
    Motion
    -------------------------------------------------------------------------- */
 
@@ -5286,16 +5370,16 @@ html.theme-fading body * {
   }
 
   .module-open {
-    grid-template-columns: 2.4rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
   }
 
   .module-side {
-    grid-column: 2;
     padding-top: 0;
   }
 
   .module-actions {
-    padding-left: 2.4rem;
+    padding-left: 0;
   }
 
   .journal-masthead,
@@ -5433,14 +5517,17 @@ html.theme-fading body * {
     font-size: 3rem;
   }
 
+  .module-row {
+    --module-numeral-width: 1.4rem;
+    --module-gap: 0.75rem;
+  }
+
   .module-open {
-    grid-template-columns: 1.6rem minmax(0, 1fr);
-    gap: 0.75rem;
     padding-top: 1.5rem;
   }
 
   .module-actions {
-    padding-left: 2.35rem;
+    padding-left: 0;
   }
 
   .module-title {
