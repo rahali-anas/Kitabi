@@ -303,13 +303,18 @@ export function Library() {
                     className="module-open"
                     onClick={() => handleModuleOpen(module.type)}
                   >
-                    <span className="module-numeral" aria-hidden="true">
-                      {module.numeral}
-                    </span>
                     <span className="module-heading">
-                      <span className="module-title">
-                        {module.name}
-                        <span className="module-translit">{module.transliteration}</span>
+                      <span className="module-lead">
+                        <span className="module-numeral" aria-hidden="true">
+                          {module.numeral}
+                        </span>
+                        <span className="module-divider" aria-hidden="true" />
+                        <span className="module-title">
+                          {module.name}
+                          <span className="module-translit">
+                            {module.transliteration}
+                          </span>
+                        </span>
                       </span>
                       <span className="module-description">{module.description}</span>
                     </span>
@@ -319,14 +324,27 @@ export function Library() {
                           ? "—"
                           : `${count} ${count === 1 ? "project" : "projects"}`}
                       </span>
-                      <ArrowRight size={18} strokeWidth={1.5} aria-hidden="true" />
+                      <ArrowRight
+                        size={18}
+                        strokeWidth={1.5}
+                        className="module-arrow"
+                        aria-hidden="true"
+                      />
                     </span>
                   </button>
                   <div className="module-actions">
                     <Button
                       variant="quiet"
                       size="sm"
-                      leading={<Plus size={14} strokeWidth={1.7} />}
+                      className="module-new"
+                      leading={
+                        <Plus
+                          size={16}
+                          strokeWidth={1.7}
+                          className="module-new-icon"
+                          aria-hidden="true"
+                        />
+                      }
                       onClick={() => beginCreate(module.type)}
                     >
                       New {module.type === "diary" ? "diary" : "project"}

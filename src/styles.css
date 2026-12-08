@@ -1218,13 +1218,16 @@ html.theme-fading body * {
   max-width: 34rem;
 }
 
-.module-list {
+/*.module-list {
   border-top: 1px solid var(--line-strong);
-}
+  
+}*/
 
 .module-row {
   position: relative;
-  border-bottom: 1px solid var(--line);
+  border-left: 2px solid var(--line);
+  margin-bottom: var(--space-3);
+  padding: 0.5rem 0.75rem\\\
 }
 
 .module-row:last-child {
@@ -1909,6 +1912,9 @@ html.theme-fading body * {
 
 .reminders-block {
   min-width: 0;
+  padding: var(--space-3);
+  border-radius: 20px;
+  border:solid 2px var(--line);
 }
 
 .reminders-head {
@@ -1958,6 +1964,7 @@ html.theme-fading body * {
 }
 
 .reminder-item:hover .reminder-name {
+
   text-decoration-thickness: 2px;
 }
 
