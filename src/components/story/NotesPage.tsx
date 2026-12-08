@@ -6,7 +6,8 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import { db, makeId } from "../../db";
+import { db, logActivity, makeId } from "../../db";
+import { countWords } from "../../lib/text";
 import type { Note } from "../../types";
 import { WikiRichText } from "../wiki";
 import { Button, IconButton } from "../ui/button";
@@ -86,6 +87,14 @@ function NoteDialog({
     };
     try {
       await db.notes.put(record);
+      void logActivity({
+        projectId,
+        kind: "note",
+        action: note ? "updated" : "created",
+        entityId: record.id,
+        title: record.title,
+        words: countWords(record.body) - (note ? countWords(note.body) : 0),
+      }).catch(() => undefined);
       notify(note ? "Note updated" : "Note added", `“${record.title}” is in the notebook.`);
       onClose();
     } catch {

@@ -25,6 +25,7 @@ import type { Chapter, ChapterStatus } from "../../types";
 import { CHAPTER_STATUS_LABELS } from "../../types";
 import { SuggestionMenuController } from "@blocknote/react";
 import { kitabiSchema } from "../wiki";
+import { TodayProgress } from "../activity/GoalCard";
 import { IconButton } from "../ui/button";
 import { Select } from "../ui/select";
 import { notify } from "../ui/toast";
@@ -508,6 +509,10 @@ export function ChapterEditor({
             <Clock3 size={14} strokeWidth={1.6} aria-hidden="true" />
             {minutes ? `${minutes} min read` : "Nothing yet"}
           </span>
+          <span className="footer-sep" aria-hidden="true">
+            ·
+          </span>
+          <TodayProgress />
           {isJournal ? (
             <>
               <span className="footer-sep" aria-hidden="true">

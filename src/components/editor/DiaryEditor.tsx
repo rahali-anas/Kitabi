@@ -6,6 +6,7 @@ import { localDateKey, saveDiaryEntry } from "../../db";
 import { chapterWordCount, parseBody } from "../../lib/text";
 import { useUI } from "../../store";
 import type { JournalEntry } from "../../types";
+import { TodayProgress } from "../activity/GoalCard";
 import { notify } from "../ui/toast";
 import { kitabiSchema } from "../wiki";
 
@@ -140,6 +141,10 @@ export function DiaryEditor({ entry }: DiaryEditorProps) {
       {!focusMode ? (
         <footer className="diary-editor-footer">
           <span>{wordCount.toLocaleString("en-GB")} words</span>
+          <span className="footer-sep" aria-hidden="true">
+            ·
+          </span>
+          <TodayProgress />
           <span className="footer-sep" aria-hidden="true">
             ·
           </span>

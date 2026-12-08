@@ -32,6 +32,26 @@ after the first successful load the app can be reopened without a network connec
 - **Difttari** (`journal`) — one continuous dated page, with a new date heading added
   when the calendar day turns over.
 
+## Writing calendar and daily goal
+
+Every saved change is also written to a timestamped activity log, which powers:
+
+- **The calendar.** A section in Qisati, and a calendar button in the library,
+  Modakirati, and Difttari. Each day is shaded by how much was written; choosing a
+  date lists what was added or changed that day, with the time, the volume, and the
+  word delta. Rows open the chapter, note, character, storyline, or diary day they
+  came from.
+- **The daily goal.** A word target kept in the `settings` table (500 by default,
+  editable from the goal card). The calendar, the story dashboard, and the footers
+  of the chapter, diary, and journal editors show today's progress, how many words
+  remain, the streak of consecutive days at the mark, and a dot on every calendar
+  day that reached the goal.
+
+Autosaves of the same page inside a ten-minute window collapse into one entry, so
+the calendar shows writing sessions rather than every keystroke. On the first
+upgrade, existing chapters, notes, diary pages, and journal days are imported into
+the log; imported entries are labelled and never claim words they cannot prove.
+
 ## Storage
 
 IndexedDB database: `StoryWorkstation`.

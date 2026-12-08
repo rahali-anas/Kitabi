@@ -19,10 +19,11 @@ export default defineConfig({
         theme_color: "#f3eee3",
         background_color: "#f3eee3",
         display: "standalone",
-        start_url: "/",
+        // Relative so the manifest keeps working under the `/Kitabi/` base.
+        start_url: ".",
         icons: [
           {
-            src: "/favicon.svg",
+            src: "favicon.svg",
             sizes: "any",
             type: "image/svg+xml",
             purpose: "any",

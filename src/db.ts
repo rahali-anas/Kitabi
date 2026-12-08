@@ -1,5 +1,9 @@
 import Dexie, { type Table } from "dexie";
+import { chapterWordCount, journalWordCount } from "./lib/text";
 import type {
+  ActivityAction,
+  ActivityEvent,
+  ActivityKind,
   Chapter,
   Character,
   JournalEntry,
@@ -8,11 +12,20 @@ import type {
   PowerSystem,
   Project,
   ProjectType,
+  SettingRow,
   Storyline,
 } from "./types";
 
 export const DB_NAME = "StoryWorkstation";
 export const JOURNAL_TITLE = "__kitabi_journal__";
+
+/** How long consecutive saves of one record collapse into a single calendar entry. */
+export const ACTIVITY_MERGE_WINDOW_MS = 10 * 60 * 1000;
+
+export const WORD_GOAL_KEY = "wordGoal";
+export const DEFAULT_WORD_GOAL = 500;
+export const MIN_WORD_GOAL = 50;
+export const MAX_WORD_GOAL = 20_000;
 
 export class KitabiDatabase extends Dexie {
   projects!: Table<Project, string>;
@@ -23,6 +36,8 @@ export class KitabiDatabase extends Dexie {
   mediaAssets!: Table<MediaAsset, string>;
   powerSystems!: Table<PowerSystem, string>;
   journalEntries!: Table<JournalEntry, string>;
+  activity!: Table<ActivityEvent, string>;
+  settings!: Table<SettingRow, string>;
 
   constructor() {
     super(DB_NAME);
@@ -108,6 +123,123 @@ export class KitabiDatabase extends Dexie {
             note.updated ??= note.created;
           });
       });
+
+    // Version 3 adds the writing calendar's activity log and the word-goal
+    // setting. Existing work is imported so the calendar is not empty on the
+    // first visit; imported rows never claim words that cannot be proven, and
+    // nothing in the older tables is touched.
+    this.version(3)
+      .stores({
+        projects: "id, type, updatedAt, createdAt",
+        chapters: "id, projectId, order, updatedAt, [projectId+order]",
+        characters: "id, projectId, name",
+        storylines: "id, projectId, year",
+        notes: "id, projectId, updatedAt",
+        mediaAssets: "id, projectId, type",
+        powerSystems: "id, projectId",
+        journalEntries: "id, projectId, date, updatedAt, [projectId+date]",
+        activity:
+          "id, projectId, date, ts, entityId, kind, [projectId+date], [entityId+ts]",
+        settings: "id",
+      })
+      .upgrade(async (tx) => {
+        const alreadyLogged = await tx.table<ActivityEvent>("activity").count();
+        if (alreadyLogged > 0) return;
+
+        const projects = await tx.table<Project>("projects").toArray();
+        const projectTypes = new Map(projects.map((project) => [project.id, project.type]));
+        const rows: ActivityEvent[] = [];
+        const push = (event: Omit<ActivityEvent, "id" | "date">) => {
+          rows.push({
+            ...event,
+            id: makeId(),
+            date: localDateKey(new Date(event.ts)),
+          });
+        };
+
+        for (const chapter of await tx.table<Chapter>("chapters").toArray()) {
+          if (chapter.title === JOURNAL_TITLE) continue;
+          if (!Number.isFinite(chapter.updated)) continue;
+          push({
+            projectId: chapter.projectId,
+            kind: "chapter",
+            action: "updated",
+            entityId: chapter.id,
+            title: chapter.title || "Untitled chapter",
+            words: 0,
+            ts: chapter.updated,
+            backfilled: true,
+          });
+        }
+
+        const entries = await tx.table<JournalEntry>("journalEntries").toArray();
+        entries.sort(
+          (a, b) =>
+            a.projectId.localeCompare(b.projectId) || a.date.localeCompare(b.date),
+        );
+        const journalTotals = new Map<string, number>();
+        for (const entry of entries) {
+          const ts = Number.isFinite(entry.updated) ? entry.updated : Date.now();
+          if (projectTypes.get(entry.projectId) === "journal") {
+            const total = journalWordCount(entry.body);
+            const previous = journalTotals.get(entry.projectId) ?? 0;
+            journalTotals.set(entry.projectId, total);
+            push({
+              projectId: entry.projectId,
+              kind: "journal",
+              action: "updated",
+              entityId: journalChapterId(entry.projectId),
+              title: "Journal entry",
+              words: Math.max(0, total - previous),
+              ts,
+              backfilled: true,
+            });
+          } else {
+            push({
+              projectId: entry.projectId,
+              kind: "diary",
+              action: "updated",
+              entityId: entry.id,
+              title: "Diary entry",
+              words: chapterWordCount(entry.body),
+              ts,
+              backfilled: true,
+            });
+          }
+        }
+
+        for (const note of await tx.table<Note>("notes").toArray()) {
+          if (!Number.isFinite(note.updated)) continue;
+          push({
+            projectId: note.projectId,
+            kind: "note",
+            action: "updated",
+            entityId: note.id,
+            title: note.title || "Untitled note",
+            words: 0,
+            ts: note.updated,
+            backfilled: true,
+          });
+        }
+
+        for (const system of await tx.table<PowerSystem>("powerSystems").toArray()) {
+          if (!Number.isFinite(system.updated)) continue;
+          push({
+            projectId: system.projectId,
+            kind: "power",
+            action: "updated",
+            entityId: system.id,
+            title: system.systemName || "Power system",
+            words: 0,
+            ts: system.updated,
+            backfilled: true,
+          });
+        }
+
+        if (rows.length) {
+          await tx.table<ActivityEvent>("activity").bulkAdd(rows);
+        }
+      });
   }
 }
 
@@ -118,6 +250,83 @@ export function makeId(): string {
     return crypto.randomUUID();
   }
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export interface ActivityInput {
+  projectId: string;
+  kind: ActivityKind;
+  action?: ActivityAction;
+  entityId: string;
+  title: string;
+  /** Net words added; negative when words were cut. */
+  words?: number;
+  ts?: number;
+  backfilled?: boolean;
+}
+
+/**
+ * Records one timestamped write. Repeated saves of the same record inside the
+ * merge window collapse into the most recent entry so the calendar shows a
+ * session rather than every autosave.
+ */
+export async function logActivity(input: ActivityInput): Promise<void> {
+  const ts = input.ts ?? Date.now();
+  const words = input.words ?? 0;
+  const action = input.action ?? "updated";
+  const title = input.title.trim() || "Untitled";
+  const date = localDateKey(new Date(ts));
+
+  if (action === "updated") {
+    const recent = await db.activity
+      .where("[entityId+ts]")
+      .between(
+        [input.entityId, ts - ACTIVITY_MERGE_WINDOW_MS],
+        [input.entityId, ts],
+        true,
+        true,
+      )
+      .last();
+    if (recent && recent.action === "updated" && recent.date === date) {
+      await db.activity.update(recent.id, {
+        projectId: input.projectId,
+        title,
+        words: recent.words + words,
+        ts,
+        date,
+        backfilled: false,
+      });
+      return;
+    }
+  }
+
+  await db.activity.add({
+    id: makeId(),
+    projectId: input.projectId,
+    kind: input.kind,
+    action,
+    entityId: input.entityId,
+    title,
+    words,
+    date,
+    ts,
+    ...(input.backfilled ? { backfilled: true } : {}),
+  });
+}
+
+export function clampWordGoal(value: number): number {
+  if (!Number.isFinite(value)) return DEFAULT_WORD_GOAL;
+  return Math.min(MAX_WORD_GOAL, Math.max(MIN_WORD_GOAL, Math.round(value)));
+}
+
+export async function getWordGoal(): Promise<number> {
+  const row = await db.settings.get(WORD_GOAL_KEY);
+  return typeof row?.value === "number" ? clampWordGoal(row.value) : DEFAULT_WORD_GOAL;
+}
+
+export async function setWordGoal(value: number): Promise<number> {
+  const goal = clampWordGoal(value);
+  await db.settings.put({ id: WORD_GOAL_KEY, value: goal });
+  return goal;
 }
 
 export async function ensureSeedProject(): Promise<Project> {
@@ -187,6 +396,7 @@ export async function deleteProjectCascade(projectId: string): Promise<void> {
       db.powerSystems,
       db.journalEntries,
       db.mediaAssets,
+      db.activity,
     ],
     async () => {
       await Promise.all([
@@ -197,6 +407,7 @@ export async function deleteProjectCascade(projectId: string): Promise<void> {
         db.powerSystems.where("projectId").equals(projectId).delete(),
         db.journalEntries.where("projectId").equals(projectId).delete(),
         db.mediaAssets.where("projectId").equals(projectId).delete(),
+        db.activity.where("projectId").equals(projectId).delete(),
       ]);
       await db.projects.delete(projectId);
     },
@@ -204,7 +415,7 @@ export async function deleteProjectCascade(projectId: string): Promise<void> {
 }
 
 export async function createChapter(projectId: string, title = "Untitled chapter"): Promise<Chapter> {
-  return db.transaction("rw", db.chapters, async () => {
+  return db.transaction("rw", [db.chapters, db.activity], async () => {
     const existing = await db.chapters.where("projectId").equals(projectId).toArray();
     const order = existing.reduce((max, chapter) => Math.max(max, chapter.order), -1) + 1;
     const timestamp = Date.now();
@@ -221,6 +432,15 @@ export async function createChapter(projectId: string, title = "Untitled chapter
       updated: timestamp,
     };
     await db.chapters.add(chapter);
+    await logActivity({
+      projectId,
+      kind: "chapter",
+      action: "created",
+      entityId: chapter.id,
+      title: chapter.title || "Untitled chapter",
+      words: 0,
+      ts: timestamp,
+    });
     return chapter;
   });
 }
@@ -231,9 +451,30 @@ export async function saveChapter(
     Pick<Chapter, "title" | "body" | "status" | "mentionedChars" | "snapshots">
   >,
 ): Promise<void> {
-  await db.chapters.update(chapterId, {
-    ...patch,
-    updated: Date.now(),
+  const timestamp = Date.now();
+  await db.transaction("rw", [db.chapters, db.activity], async () => {
+    const previous = await db.chapters.get(chapterId);
+    await db.chapters.update(chapterId, {
+      ...patch,
+      updated: timestamp,
+    });
+    if (!previous) return;
+
+    const previousWords = chapterWordCount(previous.body);
+    const nextWords =
+      patch.body === undefined ? previousWords : chapterWordCount(patch.body);
+    const words = nextWords - previousWords;
+    const titleChanged = patch.title !== undefined && patch.title !== previous.title;
+    if (words === 0 && !titleChanged) return;
+
+    await logActivity({
+      projectId: previous.projectId,
+      kind: "chapter",
+      entityId: previous.id,
+      title: patch.title ?? previous.title ?? "Untitled chapter",
+      words,
+      ts: timestamp,
+    });
   });
 }
 
@@ -291,7 +532,22 @@ export async function ensureDiaryEntry(
 }
 
 export async function saveDiaryEntry(entryId: string, body: string): Promise<void> {
-  await db.journalEntries.update(entryId, { body, updated: Date.now() });
+  const timestamp = Date.now();
+  await db.transaction("rw", [db.journalEntries, db.activity], async () => {
+    const previous = await db.journalEntries.get(entryId);
+    await db.journalEntries.update(entryId, { body, updated: timestamp });
+    if (!previous) return;
+    const words = chapterWordCount(body) - chapterWordCount(previous.body);
+    if (words === 0) return;
+    await logActivity({
+      projectId: previous.projectId,
+      kind: "diary",
+      entityId: entryId,
+      title: "Diary entry",
+      words,
+      ts: timestamp,
+    });
+  });
 }
 
 export function localDateKey(date = new Date()): string {
@@ -428,14 +684,27 @@ export async function saveJournal(
   date: string,
 ): Promise<void> {
   const timestamp = Date.now();
-  await db.transaction("rw", [db.chapters, db.journalEntries], async () => {
+  const entryId = `journal-entry:${projectId}:${date}`;
+  await db.transaction("rw", [db.chapters, db.journalEntries, db.activity], async () => {
+    const previous = await db.journalEntries.get(entryId);
     await db.chapters.update(chapterId, { body, updated: timestamp });
     await db.journalEntries.put({
-      id: `journal-entry:${projectId}:${date}`,
+      id: entryId,
       projectId,
       date,
       body,
       updated: timestamp,
+    });
+    if (!previous) return;
+    const words = journalWordCount(body) - journalWordCount(previous.body);
+    if (words === 0) return;
+    await logActivity({
+      projectId,
+      kind: "journal",
+      entityId: chapterId,
+      title: "Journal entry",
+      words,
+      ts: timestamp,
     });
   });
 }

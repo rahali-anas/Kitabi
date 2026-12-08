@@ -27,6 +27,8 @@ interface UIState {
   theme: Theme;
   searchOpen: boolean;
   pendingFocus: PendingFocus | null;
+  /** A diary date requested from the calendar, opened once the diary is ready. */
+  pendingDiaryDate: string | null;
   libraryModule: LibraryModule | null;
   entityDialog: EntityDialogState | null;
   setTheme: (theme: Theme) => void;
@@ -43,6 +45,7 @@ interface UIState {
   toggleFocusMode: () => void;
   setSearchOpen: (open: boolean) => void;
   setPendingFocus: (focus: PendingFocus | null) => void;
+  setPendingDiaryDate: (date: string | null) => void;
   setLibraryModule: (module: LibraryModule | null) => void;
   openEntity: (kind: EntityKind, id: string) => void;
   closeEntity: () => void;
@@ -57,6 +60,7 @@ export const useUI = create<UIState>((set, get) => ({
   theme: getInitialTheme(),
   searchOpen: false,
   pendingFocus: null,
+  pendingDiaryDate: null,
   libraryModule: null,
   entityDialog: null,
   setTheme: (theme) => {
@@ -68,7 +72,7 @@ export const useUI = create<UIState>((set, get) => ({
     applyTheme(next);
     set({ theme: next });
   },
-  setView: (view) => set({ view, focusMode: false }),
+  setView: (view) => set({ view, focusMode: false, pendingDiaryDate: null }),
   openStoryProject: (projectId, chapterId = null) =>
     set({
       view: "story",
@@ -78,6 +82,7 @@ export const useUI = create<UIState>((set, get) => ({
       focusMode: false,
       searchOpen: false,
       pendingFocus: null,
+      pendingDiaryDate: null,
       entityDialog: null,
     }),
   openDiaryProject: (projectId) =>
@@ -88,6 +93,7 @@ export const useUI = create<UIState>((set, get) => ({
       focusMode: false,
       searchOpen: false,
       pendingFocus: null,
+      pendingDiaryDate: null,
       entityDialog: null,
     }),
   openJournalProject: (projectId) =>
@@ -98,6 +104,7 @@ export const useUI = create<UIState>((set, get) => ({
       focusMode: false,
       searchOpen: false,
       pendingFocus: null,
+      pendingDiaryDate: null,
       entityDialog: null,
     }),
   goToLibrary: () =>
@@ -108,6 +115,7 @@ export const useUI = create<UIState>((set, get) => ({
       focusMode: false,
       searchOpen: false,
       pendingFocus: null,
+      pendingDiaryDate: null,
       entityDialog: null,
       libraryModule: null,
     }),
@@ -117,6 +125,7 @@ export const useUI = create<UIState>((set, get) => ({
       activeChapterId: null,
       searchOpen: false,
       pendingFocus: null,
+      pendingDiaryDate: null,
       entityDialog: null,
     }),
   setActiveChapter: (chapterId) =>
@@ -136,6 +145,7 @@ export const useUI = create<UIState>((set, get) => ({
     })),
   setSearchOpen: (searchOpen) => set({ searchOpen }),
   setPendingFocus: (pendingFocus) => set({ pendingFocus }),
+  setPendingDiaryDate: (pendingDiaryDate) => set({ pendingDiaryDate }),
   setLibraryModule: (libraryModule) => set({ libraryModule }),
   openEntity: (kind, id) => set({ entityDialog: { kind, id } }),
   closeEntity: () => set({ entityDialog: null }),

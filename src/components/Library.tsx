@@ -2,6 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import {
   ArrowRight,
   BookOpen,
+  CalendarDays,
   CalendarRange,
   Check,
   ChevronLeft,
@@ -24,7 +25,8 @@ import {
 } from "../db";
 import { formatRelativeTime } from "../lib/text";
 import { useUI, type LibraryModule } from "../store";
-import type { Project, ProjectType } from "../types";
+import type { ActivityEvent, Project, ProjectType } from "../types";
+import { CalendarDialog } from "./activity/CalendarDialog";
 import { Button, IconButton } from "./ui/button";
 import { confirmAction } from "./ui/confirm";
 import {
@@ -80,9 +82,12 @@ export function Library() {
   const openStoryProject = useUI((state) => state.openStoryProject);
   const openDiaryProject = useUI((state) => state.openDiaryProject);
   const openJournalProject = useUI((state) => state.openJournalProject);
+  const openEntity = useUI((state) => state.openEntity);
+  const setPendingDiaryDate = useUI((state) => state.setPendingDiaryDate);
   const theme = useUI((state) => state.theme);
   const toggleTheme = useUI((state) => state.toggleTheme);
 
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [createType, setCreateType] = useState<ProjectType | null>(null);
   const [newName, setNewName] = useState("");
   const [newPowerSystem, setNewPowerSystem] = useState(true);
@@ -119,6 +124,38 @@ export function Library() {
 
   const handleModuleOpen = (type: ProjectType) => {
     setLibraryModule(type as LibraryModule);
+  };
+
+  const handleOpenActivity = async (event: ActivityEvent) => {
+    const project = projects?.find((entry) => entry.id === event.projectId);
+    setCalendarOpen(false);
+    if (!project) {
+      notify(
+        "That volume is gone",
+        "It was deleted after this entry was written down.",
+        "error",
+      );
+      return;
+    }
+    await stampProjectOpened(project.id);
+    if (project.type === "story") {
+      openStoryProject(
+        project.id,
+        event.kind === "chapter" ? event.entityId : null,
+      );
+      if (
+        event.kind === "character" ||
+        event.kind === "note" ||
+        event.kind === "storyline"
+      ) {
+        openEntity(event.kind, event.entityId);
+      }
+    } else if (project.type === "diary") {
+      openDiaryProject(project.id);
+      if (event.kind === "diary") setPendingDiaryDate(event.date);
+    } else {
+      openJournalProject(project.id);
+    }
   };
 
   const beginCreate = (type: ProjectType) => {
@@ -235,6 +272,12 @@ export function Library() {
         </div>
         <div className="masthead-meta">
           <span className="masthead-volume">Vol. I · The library</span>
+          <IconButton
+            label="Open the writing calendar"
+            onClick={() => setCalendarOpen(true)}
+          >
+            <CalendarDays size={17} strokeWidth={1.6} />
+          </IconButton>
           <IconButton label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"} onClick={toggleTheme}>
             {theme === "light" ? <Moon size={17} strokeWidth={1.6} /> : <Sun size={17} strokeWidth={1.6} />}
           </IconButton>
@@ -396,6 +439,15 @@ export function Library() {
           )}
         </main>
       )}
+
+      <CalendarDialog
+        open={calendarOpen}
+        onOpenChange={setCalendarOpen}
+        projectId={null}
+        onOpenEvent={(event) => void handleOpenActivity(event)}
+        title="The whole library"
+        description="Every volume on the shelf, day by day. Choose a date to see what was added or changed, time stamped."
+      />
 
       <Dialog open={createType !== null} onOpenChange={(open) => !open && setCreateType(null)}>
         <DialogContent size="sm">

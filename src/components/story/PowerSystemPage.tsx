@@ -6,7 +6,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { db, makeId } from "../../db";
+import { db, logActivity, makeId } from "../../db";
 import type { PowerCategory, PowerEntry, PowerSystem } from "../../types";
 import { Button, IconButton } from "../ui/button";
 import { confirmAction } from "../ui/confirm";
@@ -143,6 +143,13 @@ function PowerEditor({
     };
     try {
       await db.powerSystems.put(record);
+      void logActivity({
+        projectId,
+        kind: "power",
+        action: "updated",
+        entityId: record.id,
+        title: record.systemName,
+      }).catch(() => undefined);
       notify("Power system saved", "The rules of the world have been updated.");
       onClose();
     } catch {

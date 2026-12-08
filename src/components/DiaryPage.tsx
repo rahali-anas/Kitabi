@@ -21,7 +21,8 @@ import {
 } from "../lib/dates";
 import { blocksToPlainText, chapterWordCount, stripWikiTokens } from "../lib/text";
 import { useUI } from "../store";
-import type { JournalEntry } from "../types";
+import type { ActivityEvent, JournalEntry } from "../types";
+import { CalendarDialog } from "./activity/CalendarDialog";
 import { DiaryEditor } from "./editor/DiaryEditor";
 import { Button, IconButton } from "./ui/button";
 import { Select } from "./ui/select";
@@ -62,10 +63,13 @@ function DiaryShellInner({ projectId }: { projectId: string }) {
   const today = localDateKey();
   const [selectedDate, setSelectedDate] = useState(today);
   const [openState, setOpenState] = useState<OpenState>("loading");
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const focusMode = useUI((state) => state.focusMode);
   const toggleFocusMode = useUI((state) => state.toggleFocusMode);
   const goToLibrary = useUI((state) => state.goToLibrary);
   const setActiveProject = useUI((state) => state.setActiveProject);
+  const pendingDiaryDate = useUI((state) => state.pendingDiaryDate);
+  const setPendingDiaryDate = useUI((state) => state.setPendingDiaryDate);
   const theme = useUI((state) => state.theme);
   const toggleTheme = useUI((state) => state.toggleTheme);
 
@@ -104,6 +108,12 @@ function DiaryShellInner({ projectId }: { projectId: string }) {
       cancelled = true;
     };
   }, [projectId]);
+
+  useEffect(() => {
+    if (!pendingDiaryDate) return;
+    setSelectedDate(pendingDiaryDate);
+    setPendingDiaryDate(null);
+  }, [pendingDiaryDate, setPendingDiaryDate]);
 
   useEffect(() => {
     if (project === null) {
@@ -159,6 +169,11 @@ function DiaryShellInner({ projectId }: { projectId: string }) {
     page?.scrollIntoView({ block: "start", behavior: "smooth" });
   };
 
+  const handleOpenActivity = (event: ActivityEvent) => {
+    setCalendarOpen(false);
+    if (event.kind === "diary") openEntry(event.date);
+  };
+
   const dateHeading = (
     <DateHeading date={selectedDate} isToday={selectedDate === today} compact={focusMode} />
   );
@@ -190,6 +205,12 @@ function DiaryShellInner({ projectId }: { projectId: string }) {
                 compact
               />
             </div>
+            <IconButton
+              label="Open the writing calendar"
+              onClick={() => setCalendarOpen(true)}
+            >
+              <CalendarDays size={17} strokeWidth={1.6} />
+            </IconButton>
             <IconButton label="Enter focus mode" onClick={toggleFocusMode}>
               <Focus size={17} strokeWidth={1.6} />
             </IconButton>
@@ -305,6 +326,15 @@ function DiaryShellInner({ projectId }: { projectId: string }) {
           )}
         </section>
       </main>
+
+      <CalendarDialog
+        open={calendarOpen}
+        onOpenChange={setCalendarOpen}
+        projectId={projectId}
+        onOpenEvent={handleOpenActivity}
+        title="Days in this diary"
+        description="Every day kept in this diary, shaded by how much was written. Choose a date to see what was added or changed, time stamped."
+      />
     </div>
   );
 }

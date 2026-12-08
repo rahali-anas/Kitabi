@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import {
   BookMarked,
+  CalendarDays,
   Compass,
   Feather,
   Focus,
@@ -20,6 +21,7 @@ import { createChapter, db, stampProjectOpened } from "../../db";
 import { cn } from "../../lib/cn";
 import { useUI } from "../../store";
 import type { StorySection } from "../../types";
+import { CalendarPage } from "../activity/CalendarPage";
 import { ChapterEditor } from "../editor/ChapterEditor";
 import { EntityDialog } from "../EntityDialog";
 import { IconButton } from "../ui/button";
@@ -46,6 +48,7 @@ const SECTION_META: Record<
   storylines: { label: "Storylines", numeral: "V", icon: Compass },
   notes: { label: "Notes", numeral: "VI", icon: NotebookPen },
   power: { label: "Power System", numeral: "VII", icon: Sparkles },
+  activity: { label: "Calendar", numeral: "VIII", icon: CalendarDays },
 };
 
 function SectionContent({ section }: { section: StorySection }) {
@@ -64,6 +67,8 @@ function SectionContent({ section }: { section: StorySection }) {
       return <NotesPage />;
     case "power":
       return <PowerSystemPage />;
+    case "activity":
+      return <CalendarPage />;
     default:
       return null;
   }
@@ -195,6 +200,7 @@ function StoryShellInner({ projectId }: { projectId: string }) {
     "storylines",
     "notes",
     ...(data?.project.hasPowerSystem ? (["power"] as StorySection[]) : []),
+    "activity",
   ];
   const activeMeta = SECTION_META[section];
   const projectOptions =

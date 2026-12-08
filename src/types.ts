@@ -118,6 +118,42 @@ export interface JournalEntry {
   updated: number;
 }
 
+export type ActivityKind =
+  | "chapter"
+  | "diary"
+  | "journal"
+  | "note"
+  | "character"
+  | "storyline"
+  | "power";
+
+export type ActivityAction = "created" | "updated";
+
+/**
+ * One saved change, kept as a timestamped log so the writing calendar can show
+ * what was added or changed on any given day.
+ */
+export interface ActivityEvent {
+  id: string;
+  projectId: string;
+  kind: ActivityKind;
+  action: ActivityAction;
+  entityId: string;
+  title: string;
+  /** Net words added by this change. Negative when words were cut. */
+  words: number;
+  /** Local calendar date, `YYYY-MM-DD`. */
+  date: string;
+  ts: number;
+  /** True for entries reconstructed from older records during an upgrade. */
+  backfilled?: boolean;
+}
+
+export interface SettingRow {
+  id: string;
+  value: number | string | boolean;
+}
+
 export type EntityKind = "character" | "note" | "storyline";
 
 export interface ResolvedEntity {
@@ -135,12 +171,23 @@ export type StorySection =
   | "characters"
   | "storylines"
   | "notes"
-  | "power";
+  | "power"
+  | "activity";
 
 export const CHAPTER_STATUS_LABELS: Record<ChapterStatus, string> = {
   draft: "Draft",
   revising: "Revising",
   done: "Done",
+};
+
+export const ACTIVITY_KIND_LABELS: Record<ActivityKind, string> = {
+  chapter: "Chapter",
+  diary: "Diary",
+  journal: "Journal",
+  note: "Note",
+  character: "Character",
+  storyline: "Storyline",
+  power: "Power system",
 };
 
 export const PROJECT_TYPE_LABELS: Record<ProjectType, string> = {

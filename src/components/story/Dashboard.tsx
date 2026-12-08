@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   BookMarked,
+  CalendarDays,
   Feather,
   Link2Off,
   NotebookPen,
@@ -14,6 +15,7 @@ import { analyzeChapter, formatRelativeTime } from "../../lib/text";
 import { useUI } from "../../store";
 import type { StorySection } from "../../types";
 import { CHAPTER_STATUS_LABELS } from "../../types";
+import { GoalCard } from "../activity/GoalCard";
 import { useWikiResolver } from "../wiki";
 import { Button } from "../ui/button";
 import { useStoryData } from "./StoryData";
@@ -75,6 +77,7 @@ export function Dashboard() {
     { section: "characters", label: "Characters", meta: "The cast", icon: UserRound },
     { section: "storylines", label: "Storylines", meta: "Threads by year", icon: Feather },
     { section: "notes", label: "Notes", meta: "Loose pages", icon: NotebookPen },
+    { section: "activity", label: "Calendar", meta: "Days and daily goal", icon: CalendarDays },
     ...(data.project.hasPowerSystem
       ? [
           {
@@ -259,29 +262,32 @@ export function Dashboard() {
           )}
         </section>
 
-        <section className="quick-jump">
-          <h2 className="section-title">Quick jump</h2>
-          <div className="quick-list">
-            {quickLinks.map((link) => {
-              const Icon = link.icon;
-              return (
-                <button
-                  key={link.section}
-                  type="button"
-                  className="quick-row"
-                  onClick={() => setSection(link.section)}
-                >
-                  <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
-                  <span>
-                    <span className="quick-label">{link.label}</span>
-                    <span className="quick-meta">{link.meta}</span>
-                  </span>
-                  <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        <div className="dashboard-side">
+          <GoalCard compact />
+          <section className="quick-jump">
+            <h2 className="section-title">Quick jump</h2>
+            <div className="quick-list">
+              {quickLinks.map((link) => {
+                const Icon = link.icon;
+                return (
+                  <button
+                    key={link.section}
+                    type="button"
+                    className="quick-row"
+                    onClick={() => setSection(link.section)}
+                  >
+                    <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
+                    <span>
+                      <span className="quick-label">{link.label}</span>
+                      <span className="quick-meta">{link.meta}</span>
+                    </span>
+                    <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" />
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </div>
       </div>
     </div>
   );

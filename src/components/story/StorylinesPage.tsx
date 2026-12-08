@@ -1,6 +1,6 @@
 import { ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { db, makeId } from "../../db";
+import { db, logActivity, makeId } from "../../db";
 import type { Storyline } from "../../types";
 import { WikiRichText } from "../wiki";
 import { Button, IconButton } from "../ui/button";
@@ -74,6 +74,13 @@ function StorylineDialog({
     };
     try {
       await db.storylines.put(record);
+      void logActivity({
+        projectId,
+        kind: "storyline",
+        action: storyline ? "updated" : "created",
+        entityId: record.id,
+        title: record.title,
+      }).catch(() => undefined);
       notify(
         storyline ? "Storyline updated" : "Storyline added",
         `“${record.title}” is now on the timeline.`,

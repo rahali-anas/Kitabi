@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { BookOpen, Focus, LibraryBig, Moon, Sun } from "lucide-react";
+import { BookOpen, CalendarDays, Focus, LibraryBig, Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   db,
@@ -9,6 +9,8 @@ import {
 } from "../db";
 import { formatJournalDate } from "../db";
 import { useUI } from "../store";
+import type { ActivityEvent } from "../types";
+import { CalendarDialog } from "./activity/CalendarDialog";
 import { ChapterEditor } from "../components/editor/ChapterEditor";
 import { EntityDialog } from "../components/EntityDialog";
 import { IconButton } from "../components/ui/button";
@@ -18,10 +20,12 @@ import { WikiResolverProvider } from "../components/wiki";
 
 function JournalShellInner({ projectId }: { projectId: string }) {
   const [ready, setReady] = useState<JournalReady | null>(null);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const focusMode = useUI((state) => state.focusMode);
   const toggleFocusMode = useUI((state) => state.toggleFocusMode);
   const goToLibrary = useUI((state) => state.goToLibrary);
   const setActiveProject = useUI((state) => state.setActiveProject);
+  const setPendingFocus = useUI((state) => state.setPendingFocus);
   const theme = useUI((state) => state.theme);
   const toggleTheme = useUI((state) => state.toggleTheme);
 
@@ -85,6 +89,15 @@ function JournalShellInner({ projectId }: { projectId: string }) {
   const projectOptions =
     journalProjects?.map((entry) => ({ value: entry.id, label: entry.name })) ?? [];
 
+  const handleOpenActivity = (event: ActivityEvent) => {
+    setCalendarOpen(false);
+    if (event.kind !== "journal" || !ready) return;
+    setPendingFocus({
+      chapterId: ready.chapter.id,
+      blockId: `journal-heading-${event.date}`,
+    });
+  };
+
   return (
     <div className={`journal-shell ${focusMode ? "is-focus" : ""}`}>
       {!focusMode ? (
@@ -112,6 +125,12 @@ function JournalShellInner({ projectId }: { projectId: string }) {
                 compact
               />
             </div>
+            <IconButton
+              label="Open the writing calendar"
+              onClick={() => setCalendarOpen(true)}
+            >
+              <CalendarDays size={17} strokeWidth={1.6} />
+            </IconButton>
             <IconButton label="Enter focus mode" onClick={toggleFocusMode}>
               <Focus size={17} strokeWidth={1.6} />
             </IconButton>
@@ -162,6 +181,15 @@ function JournalShellInner({ projectId }: { projectId: string }) {
           </span>
         ) : null}
       </div>
+
+      <CalendarDialog
+        open={calendarOpen}
+        onOpenChange={setCalendarOpen}
+        projectId={projectId}
+        onOpenEvent={handleOpenActivity}
+        title="Days in this journal"
+        description="Every day kept in this journal, shaded by how much was written. Choose a date to see what was added or changed, time stamped."
+      />
 
       <EntityDialog />
     </div>

@@ -14,7 +14,7 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import { db, makeId } from "../../db";
+import { db, logActivity, makeId } from "../../db";
 import { useUI } from "../../store";
 import type { Character } from "../../types";
 import { Button, IconButton } from "../ui/button";
@@ -154,6 +154,13 @@ function CharacterDialog({
     };
     try {
       await db.characters.put(record);
+      void logActivity({
+        projectId,
+        kind: "character",
+        action: character ? "updated" : "created",
+        entityId: record.id,
+        title: record.name,
+      }).catch(() => undefined);
       notify(
         character ? "Character updated" : "Character added",
         `“${record.name}” is now in the cast.`,
