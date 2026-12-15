@@ -52,7 +52,7 @@ export function CalendarPage() {
     <div className="page calendar-page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">The writing calendar</p>
+          <p className="eyebrow">⠛⠁⠽</p>
           <h1 className="page-title">Days on the desk.</h1>
           <p className="page-intro">
             Every day that carries ink, shaded by how much was written. Choose a date

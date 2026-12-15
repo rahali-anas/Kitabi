@@ -36,6 +36,7 @@ import { NotesPage } from "./NotesPage";
 import { PowerSystemPage } from "./PowerSystemPage";
 import { StoryDataProvider, useStoryData } from "./StoryData";
 import { StorylinesPage } from "./StorylinesPage";
+import { GoalCard } from "../activity/GoalCard";
 
 const SECTION_META: Record<
   StorySection,
@@ -283,10 +284,7 @@ function StoryShellInner({ projectId }: { projectId: string }) {
           </nav>
 
           <div className="sidebar-foot">
-            <p className="sidebar-quote">
-              “A page is a room with the door left open.”
-            </p>
-            <p className="sidebar-local">Kept only in this browser</p>
+            <GoalCard compact />
           </div>
         </aside>
 
@@ -319,6 +317,7 @@ function StoryShellInner({ projectId }: { projectId: string }) {
               </span>
               <span className="running-section">{activeMeta.label}</span>
             </div>
+            
             <div className="running-head-right">
               <button
                 type="button"

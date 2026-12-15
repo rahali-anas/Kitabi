@@ -416,7 +416,7 @@ export function CharactersPage() {
     <div className="characters page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">Dramatis personae</p>
+          <p className="eyebrow">⠛⠁⠽</p>
           <h1 className="page-title">Characters</h1>
           <p className="page-intro">
             The people who carry the story. Names here resolve wiki links across the
@@ -475,7 +475,7 @@ export function CharactersPage() {
         </div>
         <div className="toolbar-right">
           <span className="result-count">
-            {filtered.length} of {characters.length}
+            {filtered.length} Total Characters
           </span>
           <Button
             variant="primary"
@@ -527,9 +527,28 @@ export function CharactersPage() {
         <ul className="character-list">
           {filtered.map((character, index) => (
             <li key={character.id} className="character-row">
+            <div className="character-up">
               <span className="character-index" aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
               </span>
+                            <div className="row-actions">
+                <IconButton
+                  label={`Edit ${character.name}`}
+                  onClick={() => {
+                    setEditing(character);
+                    setDialogOpen(true);
+                  }}
+                >
+                  <Pencil size={16} strokeWidth={1.6} />
+                </IconButton>
+                <IconButton
+                  label={`Remove ${character.name}`}
+                  onClick={() => void removeCharacter(character)}
+                >
+                  <Trash2 size={16} strokeWidth={1.6} />
+                </IconButton>
+              </div>
+            </div>
               <div className="character-portrait" aria-hidden="true">
                 {character.portrait ? (
                   <img src={character.portrait} alt="" />
@@ -542,15 +561,15 @@ export function CharactersPage() {
                 <p className="character-title">{character.title || "No title recorded"}</p>
               </div>
               <dl className="character-facts">
-                <div>
+                <div className="facts">
                   <dt>Race</dt>
                   <dd>{character.race || "—"}</dd>
                 </div>
-                <div>
+                <div className="facts">
                   <dt>Age</dt>
                   <dd>{character.age || "—"}</dd>
                 </div>
-                <div>
+                <div className="facts">
                   <dt>Sex</dt>
                   <dd>{character.sex || "—"}</dd>
                 </div>
@@ -573,23 +592,7 @@ export function CharactersPage() {
                   <span className="muted-copy">No powers</span>
                 )}
               </div>
-              <div className="row-actions">
-                <IconButton
-                  label={`Edit ${character.name}`}
-                  onClick={() => {
-                    setEditing(character);
-                    setDialogOpen(true);
-                  }}
-                >
-                  <Pencil size={16} strokeWidth={1.6} />
-                </IconButton>
-                <IconButton
-                  label={`Remove ${character.name}`}
-                  onClick={() => void removeCharacter(character)}
-                >
-                  <Trash2 size={16} strokeWidth={1.6} />
-                </IconButton>
-              </div>
+
             </li>
           ))}
         </ul>

@@ -409,7 +409,6 @@ export function Library() {
             </section>
           ) : (
             <section className="project-table" aria-label="Projects">
-              
               {moduleProjects.map((project) => (
                 <article className="project-row" key={project.id}>
                   <button

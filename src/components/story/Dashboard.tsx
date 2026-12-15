@@ -94,7 +94,7 @@ export function Dashboard() {
     <div className="dashboard page">
       <header className="page-head dashboard-head">
         <div>
-          <p className="eyebrow">The desk</p>
+          <p className="eyebrow">⠛⠁⠽</p>
           <h1 className="page-title">Good to see you.</h1>
           
         </div>
@@ -192,6 +192,7 @@ export function Dashboard() {
               ))}
             </ul>
           )}
+          
         </div>
       </section>
 
@@ -263,7 +264,6 @@ export function Dashboard() {
         </section>
 
         <div className="dashboard-side">
-          <GoalCard compact />
           <section className="quick-jump">
             <h2 className="section-title">Quick jump</h2>
             <div className="quick-list">
@@ -277,7 +277,7 @@ export function Dashboard() {
                     onClick={() => setSection(link.section)}
                   >
                     <Icon size={16} strokeWidth={1.6} aria-hidden="true" />
-                    <span>
+                    <span className="spaan">
                       <span className="quick-label">{link.label}</span>
                       <span className="quick-meta">{link.meta}</span>
                     </span>

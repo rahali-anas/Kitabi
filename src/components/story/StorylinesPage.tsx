@@ -1,4 +1,4 @@
-import { ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { db, logActivity, makeId } from "../../db";
 import type { Storyline } from "../../types";
@@ -197,7 +197,7 @@ export function StorylinesPage() {
     <div className="storylines page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">The long threads</p>
+          <p className="eyebrow">⠛⠁⠽</p>
           <h1 className="page-title">Storylines</h1>
           <p className="page-intro">
             The story read by year, newest first. Open a thread to see how its links
@@ -245,39 +245,14 @@ export function StorylinesPage() {
         </section>
       ) : (
         <ol className="timeline">
+          
           {storylines.map((storyline) => {
-            const isOpen = expanded.has(storyline.id);
+            const isOpen = expanded.has(storyline.id);            
             return (
               <li key={storyline.id} className={`timeline-row ${isOpen ? "is-open" : ""}`}>
                 <div className="timeline-year" aria-hidden="true">
-                  {storyline.year}
-                </div>
-                <div className="timeline-body">
-                  <button
-                    type="button"
-                    className="timeline-toggle"
-                    onClick={() => toggle(storyline.id)}
-                    aria-expanded={isOpen}
-                    aria-controls={`storyline-${storyline.id}`}
-                  >
-                    <span className="timeline-title">{storyline.title}</span>
-                    <ChevronDown
-                      size={17}
-                      strokeWidth={1.5}
-                      className="timeline-chevron"
-                      aria-hidden="true"
-                    />
-                  </button>
-                  {isOpen ? (
-                    <div className="timeline-expanded" id={`storyline-${storyline.id}`}>
-                      <div className="prose-copy">
-                        {storyline.description.trim() ? (
-                          <WikiRichText text={storyline.description} />
-                        ) : (
-                          <p className="muted-copy">This thread has no description yet.</p>
-                        )}
-                      </div>
-                      <div className="timeline-actions">
+                  Year {storyline.year}
+                  <div className="timeline-actions">
                         <Button
                           variant="quiet"
                           size="sm"
@@ -297,9 +272,77 @@ export function StorylinesPage() {
                         >
                           Delete
                         </Button>
+
                       </div>
+                  </div>
+                <div className="timeline-body">
+                  <button
+                    type="button"
+                    className="timeline-toggle"
+                    onClick={() => toggle(storyline.id)}
+                    aria-expanded={isOpen}
+                    aria-controls={`storyline-${storyline.id}`}                    
+                  >
+                    <span className="timeline-title">{storyline.title}</span>
+                    <ChevronDown
+                      size={17}
+                      strokeWidth={1.5}
+                      className="timeline-chevron"
+                      aria-hidden="true"
+                    />
+                  </button>
+                  
+                  <div 
+                    className="timeline-expanded" 
+                    id={`storyline-${storyline.id}`}
+                    aria-hidden={!isOpen}
+                  >
+                    <div>
+                      <div className="prose-copy">
+                        {storyline.description.trim() ? (
+                          <WikiRichText text={storyline.description} />
+                        ) : (
+                          <p className="muted-copy">This thread has no description yet.</p>
+                        )}
+                      </div>
+                      
                     </div>
-                  ) : null}
+                  </div>
+                  <div className="timeline-actions">
+                    {isOpen && (
+                        <Button
+                          variant="quiet"
+                          size="sm"
+                          leading={<Pencil size={14} strokeWidth={1.6} />}
+                          onClick={() => {
+                            setEditing(storyline);
+                            setDialogOpen(true);
+                          }}
+                        >
+                          Edit
+                        </Button>
+                    )}
+                        {isOpen && (
+                        <Button
+                          variant="quiet"
+                          size="sm"
+                          leading={<Trash2 size={14} strokeWidth={1.6} />}
+                          onClick={() => void remove(storyline)}
+                        >
+                          Delete
+                        </Button>
+                        )}
+                        {isOpen && (
+                          <Button
+                            variant="quiet"
+                            size="sm"
+                            leading={<ChevronUp size={14} strokeWidth={1.6} />}
+                            onClick={() => toggle(storyline.id)}
+                          >
+                            Close
+                          </Button>
+                        )}
+                      </div>
                 </div>
               </li>
             );

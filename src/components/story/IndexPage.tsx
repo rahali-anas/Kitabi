@@ -96,7 +96,7 @@ export function IndexPage() {
     <div className="index-page page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">The index</p>
+          <p className="eyebrow">⠛⠁⠽</p>
           <h1 className="page-title">Figures &amp; findings</h1>
           <p className="page-intro">
             A measured accounting of the manuscript. Everything here is read directly
@@ -134,19 +134,20 @@ export function IndexPage() {
           </div>
         </div>
         <div className="stat-detail-grid">
-          <div>
+          <div className="stat-detail">
             <p className="stat-label">Longest chapter</p>
             <p className="stat-detail-value">
               {longest
-                ? `${longest.chapter.title || "Untitled chapter"} · ${longest.words.toLocaleString("en-GB")} words`
+                ? `${longest.chapter.title || "Untitled chapter"} has ${longest.words.toLocaleString("en-GB")} words`
                 : "No chapters yet"}
             </p>
           </div>
-          <div>
+          <div className="stat-detail">
             <p className="stat-label">Shortest chapter</p>
             <p className="stat-detail-value">
               {shortest
-                ? `${shortest.chapter.title || "Untitled chapter"} · ${shortest.words.toLocaleString("en-GB")} words`
+                ? `${shortest.chapter.title || "Untitled chapter"}  ${shortest.words === 0
+                ? "has no words" :shortest.words.toLocaleString("en-GB")}`
                 : "No chapters yet"}
             </p>
 
@@ -155,13 +156,14 @@ export function IndexPage() {
           
         </div>
         <div className="status-tally">
+          <span className="module-rule" aria-hidden="true" />
           {STATUSES.map((status) => (
             <div key={status} className={`tally tally-${status}`}>
-              <span className={`status-dot status-${status}`} aria-hidden="true" />
-              <span className="tally-label">{CHAPTER_STATUS_LABELS[status]}</span>
-              <span className="tally-value">{statusTally[status]}</span>
+              <span className="tally-label">{CHAPTER_STATUS_LABELS[status]}:</span>
+              <span className="tally-label">{statusTally[status]}</span>
             </div>
           ))}
+          <span className="module-rule" aria-hidden="true" />
         </div>
       </section>
 
@@ -195,7 +197,7 @@ export function IndexPage() {
           </div>
         </div>
         <div className="cast-summary">
-          <div>
+          <div className="stat-detail">
             <p className="stat-label">Most mentioned</p>
             <p className="stat-detail-value">
               {mostMentioned
@@ -203,7 +205,7 @@ export function IndexPage() {
                 : "No characters yet"}
             </p>
           </div>
-          <div>
+          <div className="stat-detail">
             <p className="stat-label">Least mentioned</p>
             <p className="stat-detail-value">
               {leastMentioned
@@ -212,10 +214,10 @@ export function IndexPage() {
             </p>
           </div>
         </div>
-        <div className="never-mentioned">
+        <div className="status-tally">
+          <span className="module-rule" aria-hidden="true" />
           <p className="stat-label">
-            <UserRound size={13} strokeWidth={1.6} aria-hidden="true" /> Never appear in
-            the manuscript
+            Never appear in the manuscript: 
           </p>
           {neverMentioned.length ? (
             <div className="chip-row">
@@ -232,6 +234,7 @@ export function IndexPage() {
                 : "No characters in the cast yet."}
             </p>
           )}
+          <span className="module-rule" aria-hidden="true" />
         </div>
       </section>
 
@@ -243,14 +246,14 @@ export function IndexPage() {
           <h2 className="section-title">Health</h2>
         </div>
         <div className="health-grid">
-          <div className="health-card">
+          <div className="stat">
             <span className="health-icon" aria-hidden="true">
               <UserRound size={18} strokeWidth={1.5} />
             </span>
             <span className="health-value">{neverMentioned.length}</span>
             <span className="health-label">Characters never mentioned</span>
           </div>
-          <div className="health-card">
+          <div className="stat">
             <span className="health-icon" aria-hidden="true">
               <Link2Off size={18} strokeWidth={1.5} />
             </span>
@@ -259,7 +262,7 @@ export function IndexPage() {
               Broken wiki links, deduplicated per chapter
             </span>
           </div>
-          <div className="health-card">
+          <div className="stat">
             <span className="health-icon" aria-hidden="true">
               <Flame size={18} strokeWidth={1.5} />
             </span>
@@ -268,7 +271,8 @@ export function IndexPage() {
           </div>
         </div>
       </section>
-
+      <div className="status-tally">
+ <span className="module-rule" aria-hidden="true" /></div>
       <section className="index-section heatmap-section">
         <div className="index-section-head">
           <span className="section-numeral" aria-hidden="true">
@@ -276,11 +280,6 @@ export function IndexPage() {
           </span>
           <h2 className="section-title">Character presence</h2>
         </div>
-        <p className="section-note">
-          Whole-word, case-insensitive mentions of each name in each chapter&apos;s
-          text. Darker marks mean denser presence; the scale is logarithmic so one
-          crowded chapter does not flatten the rest.
-        </p>
         {characters.length === 0 || chapters.length === 0 ? (
           <p className="muted-copy">
             A heatmap needs both a cast and chapters. Add characters and write a chapter
@@ -289,7 +288,7 @@ export function IndexPage() {
         ) : (
           <div className="heatmap-scroll">
             <table className="heatmap">
-              <thead>
+              <thead className="heatmap-row">
                 <tr>
                   <th scope="col" className="heatmap-corner">
                     Character
@@ -305,9 +304,7 @@ export function IndexPage() {
                         <span className="heatmap-folio">
                           {String(index + 1).padStart(2, "0")}
                         </span>
-                        <span className="heatmap-chapter-title">
-                          {chapter.title || "Untitled"}
-                        </span>
+                        
                       </button>
                     </th>
                   ))}
@@ -315,7 +312,7 @@ export function IndexPage() {
               </thead>
               <tbody>
                 {characters.map((character) => (
-                  <tr key={character.id}>
+                  <tr className="heatmap-row" key={character.id}>
                     <th scope="row" className="heatmap-name">
                       {character.name}
                     </th>

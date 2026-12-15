@@ -498,7 +498,7 @@ export function PowerSystemPage() {
     <div className="power-system page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">The world's rules</p>
+          <p className="eyebrow">⠛⠁⠽</p>
           <h1 className="page-title">Power System</h1>
           <p className="page-intro">
             The categories, costs, and limits that make the impossible feel governed.

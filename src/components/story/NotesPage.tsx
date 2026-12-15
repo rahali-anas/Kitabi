@@ -249,7 +249,7 @@ export function NotesPage() {
     <div className="notes page">
       <header className="page-head">
         <div>
-          <p className="eyebrow">The notebook</p>
+          <p className="eyebrow">⠛⠁⠽</p>
           <h1 className="page-title">Notes</h1>
           <p className="page-intro">
             Loose pages, pinned and tagged. Any [[Name]] here becomes a link to a
@@ -328,20 +328,18 @@ export function NotesPage() {
             <article key={note.id} className={`note-card ${note.pinned ? "is-pinned" : ""}`}>
               <header className="note-head">
                 <div>
-                  {note.pinned ? (
+                  {note.pinned &&(
                     <p className="note-pin">
                       <Pin size={13} strokeWidth={1.7} aria-hidden="true" /> Pinned
                     </p>
-                  ) : (
-                    <p className="note-date">
+                  )}
+                  <h2 className="note-title">{note.title}</h2>
+                  <h3 className="note-date">
                       {new Date(note.updated).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "long",
                         year: "numeric",
-                      })}
-                    </p>
-                  )}
-                  <h2 className="note-title">{note.title}</h2>
+                      })}</h3>
                 </div>
                 <div className="row-actions">
                   <IconButton

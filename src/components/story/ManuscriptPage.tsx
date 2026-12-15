@@ -55,6 +55,16 @@ function ChapterTab({
     >
       <button
         type="button"
+        ref={setActivatorNodeRef}
+        className="chapter-tab-grip"
+        aria-label={`Drag “${chapter.title || "Untitled chapter"}” to reorder`}
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical size={13} strokeWidth={1.6} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
         className="chapter-tab-main"
         onClick={onSelect}
         aria-pressed={active}
@@ -68,16 +78,7 @@ function ChapterTab({
           </span>
         </span>
       </button>
-      <button
-        type="button"
-        ref={setActivatorNodeRef}
-        className="chapter-tab-grip"
-        aria-label={`Drag “${chapter.title || "Untitled chapter"}” to reorder`}
-        {...attributes}
-        {...listeners}
-      >
-        <GripVertical size={13} strokeWidth={1.6} aria-hidden="true" />
-      </button>
+
     </div>
   );
 }
@@ -158,7 +159,7 @@ export function ManuscriptPage() {
     <div className="manuscript page">
       <header className="page-head manuscript-head">
         <div>
-          <p className="eyebrow">The manuscript</p>
+          <p className="eyebrow">⠛⠁⠽</p>
           <h1 className="page-title">{data.project.name}</h1>
           <p className="page-intro">
             Notes toward the finished book. Chapters autosave as you write; drag their
@@ -228,7 +229,6 @@ export function ManuscriptPage() {
             <ChapterEditor
               key={activeChapter.id}
               chapter={activeChapter}
-              folio={chapters.findIndex((chapter) => chapter.id === activeChapter.id) + 1}
               onDelete={() => void handleDelete()}
             />
           ) : (
