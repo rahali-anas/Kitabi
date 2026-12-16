@@ -19,6 +19,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { createChapter, db, stampProjectOpened } from "../../db";
 import { cn } from "../../lib/cn";
+import { clickOrigin } from "../../lib/theme";
 import { useUI } from "../../store";
 import type { StorySection } from "../../types";
 import { CalendarPage } from "../activity/CalendarPage";
@@ -339,7 +340,7 @@ function StoryShellInner({ projectId }: { projectId: string }) {
               </IconButton>
               <IconButton
                 label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-                onClick={toggleTheme}
+                onClick={(event) => toggleTheme(clickOrigin(event))}
               >
                 {theme === "light" ? (
                   <Moon size={17} strokeWidth={1.6} />

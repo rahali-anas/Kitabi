@@ -19,6 +19,7 @@ import {
   monthHeading,
   relativeDayLabel,
 } from "../lib/dates";
+import { clickOrigin } from "../lib/theme";
 import { blocksToPlainText, chapterWordCount, stripWikiTokens } from "../lib/text";
 import { useUI } from "../store";
 import type { ActivityEvent, JournalEntry } from "../types";
@@ -216,7 +217,7 @@ function DiaryShellInner({ projectId }: { projectId: string }) {
             </IconButton>
             <IconButton
               label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-              onClick={toggleTheme}
+              onClick={(event) => toggleTheme(clickOrigin(event))}
             >
               {theme === "light" ? (
                 <Moon size={17} strokeWidth={1.6} />

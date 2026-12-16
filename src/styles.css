@@ -239,12 +239,44 @@ img {
   max-width: 100%;
 }
 
-/* Cross-fade when the theme changes. View Transitions handle modern browsers;
-   the class-based rule is the calm fallback. */
+/* Circular theme reveal over the whole-page snapshot.
+   theme.ts writes the click point and adds the theme-revealing class before
+   calling startViewTransition, so the incoming snapshot is already clipped to
+   a circle on its first frame. The Web Animations call in theme.ts then grows
+   the circle to the farthest viewport corner. The default cross-fade between
+   snapshots is switched off; the class-based theme-fading rule is the
+   fallback for browsers without the View Transitions API. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 280ms;
-  animation-timing-function: ease;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Keep the incoming (new theme) snapshot above the outgoing one. */
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+/* Pre-clip the incoming snapshot before the animation takes over. */
+html.theme-revealing::view-transition-new(root) {
+  clip-path: circle(
+    0px at var(--theme-reveal-x, 50vw) var(--theme-reveal-y, 50vh)
+  );
+}
+
+/* Freeze per-element transitions while the snapshots are taken. Elements like
+   .module-row and .project-row transition their background-color on a theme
+   change; without this they would be captured mid-transition while the rest
+   of the page snaps to the new theme. */
+html.theme-revealing,
+html.theme-revealing *,
+html.theme-revealing *::before,
+html.theme-revealing *::after {
+  transition: none !important;
 }
 
 html.theme-fading,

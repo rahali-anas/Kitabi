@@ -23,6 +23,7 @@ import {
   setProjectPowerSystem,
   stampProjectOpened,
 } from "../db";
+import { clickOrigin } from "../lib/theme";
 import { formatRelativeTime } from "../lib/text";
 import { useUI, type LibraryModule } from "../store";
 import type { ActivityEvent, Project, ProjectType } from "../types";
@@ -278,7 +279,7 @@ export function Library() {
           >
             <CalendarDays size={17} strokeWidth={1.6} />
           </IconButton>
-          <IconButton label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"} onClick={toggleTheme}>
+          <IconButton label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"} onClick={(event) => toggleTheme(clickOrigin(event))}>
             {theme === "light" ? <Moon size={17} strokeWidth={1.6} /> : <Sun size={17} strokeWidth={1.6} />}
           </IconButton>
         </div>

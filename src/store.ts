@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import type { EntityKind, StorySection } from "./types";
-import { applyTheme, getInitialTheme, type Theme } from "./lib/theme";
+import {
+  applyTheme,
+  getInitialTheme,
+  type Theme,
+  type ThemeOrigin,
+} from "./lib/theme";
 
 export type AppView = "library" | "story" | "diary" | "journal";
 
@@ -32,7 +37,8 @@ interface UIState {
   libraryModule: LibraryModule | null;
   entityDialog: EntityDialogState | null;
   setTheme: (theme: Theme) => void;
-  toggleTheme: () => void;
+  /** `origin` is the click point the circular reveal grows from. */
+  toggleTheme: (origin?: ThemeOrigin) => void;
   setView: (view: AppView) => void;
   openStoryProject: (projectId: string, chapterId?: string | null) => void;
   openDiaryProject: (projectId: string) => void;
@@ -67,9 +73,9 @@ export const useUI = create<UIState>((set, get) => ({
     applyTheme(theme);
     set({ theme });
   },
-  toggleTheme: () => {
+  toggleTheme: (origin) => {
     const next: Theme = get().theme === "light" ? "dark" : "light";
-    applyTheme(next);
+    applyTheme(next, origin);
     set({ theme: next });
   },
   setView: (view) => set({ view, focusMode: false, pendingDiaryDate: null }),

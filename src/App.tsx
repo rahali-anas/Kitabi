@@ -7,7 +7,7 @@ import { StoryShell } from "./components/story/StoryShell";
 import { ConfirmHost } from "./components/ui/confirm";
 import { ToastViewport } from "./components/ui/toast";
 import { TooltipProvider } from "./components/ui/tooltip";
-import { applyTheme, syncThemeMeta } from "./lib/theme";
+import { syncThemeMeta } from "./lib/theme";
 import { useUI } from "./store";
 
 export default function App() {
@@ -20,12 +20,13 @@ export default function App() {
   const setSearchOpen = useUI((state) => state.setSearchOpen);
   const theme = useUI((state) => state.theme);
 
+  // Theme changes are applied by the store (which also runs the circular
+  // reveal). Calling applyTheme again here would race the view transition's
+  // update callback and could commit the new theme before the old snapshot is
+  // captured, making the transition disappear. This effect only keeps the
+  // browser chrome's theme-color meta in sync.
   useEffect(() => {
-    if (document.documentElement.dataset.theme !== theme) {
-      applyTheme(theme);
-    } else {
-      syncThemeMeta();
-    }
+    syncThemeMeta();
   }, [theme]);
 
   useEffect(() => {
