@@ -1557,7 +1557,7 @@ html.theme-fading body * {
 .project-row:hover {
   background-color: var(--paper-raised);
   box-shadow: -7px 5px 10px 5px var(--shadow);
-  transform: translateX(0.3rem);
+  transform: scale(101%);
 }
 
 .project-open {
@@ -1921,32 +1921,12 @@ html.theme-fading body * {
   color: var(--ink-faint);
 }
 
-.search-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  height: 2.1rem;
-  padding: 0 0.6rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--ink-muted);
-  font-size: var(--text-xs);
-}
 
-.search-trigger:hover {
-  border-color: var(--line);
-  color: var(--ink);
-}
 
-.search-trigger kbd {
-  padding: 0.1rem 0.25rem;
-  border: 1px solid var(--line-soft);
-  border-radius: 2px;
-  color: var(--ink-faint);
-  font-family: var(--font-ui);
-  font-size: 0.58rem;
-}
+
+
+
+
 
 .story-content {
   width: 100%;
@@ -2518,6 +2498,9 @@ html.theme-fading body * {
   position: relative;
   max-width: 58rem;
   padding-bottom: var(--space-5);
+  padding: var(--space-2);
+  
+  box-shadow: -7px 5px 10px 5px var(--shadow);
 }
 
 .chapter-folio {
@@ -2535,8 +2518,6 @@ html.theme-fading body * {
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
-  padding-bottom: 0.65rem;
-  border-bottom: 1px solid var(--line);
 }
 
 .chapter-toolbar-left,
@@ -2612,6 +2593,9 @@ html.theme-fading body * {
   line-height: 0.98;
   letter-spacing: -0.035em;
   transition: border-color var(--duration) var(--ease);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
 }
 
 .chapter-title-input:hover {
@@ -3150,7 +3134,6 @@ html.theme-fading body * {
 }
 
 .timeline-expanded {
-
   display: grid;
   grid-template-rows: 0fr;
   transition: grid-template-rows 300ms ease-in-out, opacity 300ms ease-in-out;
@@ -3161,13 +3144,11 @@ html.theme-fading body * {
   overflow: hidden;
 }
 
-/* When the parent `li` has the is-open class, expand the grid */
 .timeline-row.is-open .timeline-expanded {
   grid-template-rows: 1fr;
   opacity: 1;
 }
 
-/* Optional: Add a little padding to the top when open so it doesn't look cramped */
 .timeline-row.is-open .timeline-expanded > * {
   padding-top: 0.5rem; 
 }
@@ -5719,8 +5700,8 @@ body,
   }
 
   .masthead-volume,
-  .search-trigger span,
-  .search-trigger kbd,
+  .search-inline-trigger span,
+  .search-inline-trigger kbd,
   .running-section,
   .running-slash:last-of-type {
     display: none;
@@ -5942,5 +5923,258 @@ body,
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 0.01ms;
+  }
+}
+
+.search-inline {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Let the shell control width */
+}
+
+/* ---- Animated width shell ---- */
+.search-inline-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 34px;                      
+  width: 128px;                  
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper-deep);
+  transition:
+    width 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.18s ease;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.search-inline.is-expanded .search-inline-shell {
+  width: 320px;   
+}
+
+/* Trigger button fills the shell when collapsed */
+.search-inline-trigger {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  justify-content: center;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 0.18s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: auto;
+  white-space: nowrap;
+
+  border-radius: var(--radius);
+  height: 2.1rem;
+  color: var(--ink-muted);
+  font-size: var(--text-xs);
+  background: 0 0;
+  border: 1px solid #0000;
+  align-items: center;
+  gap: .5rem;
+  padding: 0 .6rem;
+  display: inline-flex
+}
+
+.search-inline-trigger kbd {
+  padding: 0.1rem 0.25rem;
+  border: 1px solid var(--line-soft);
+  border-radius: 2px;
+  color: var(--ink-faint);
+  font-family: var(--font-ui);
+  font-size: 0.58rem;
+}
+
+.search-inline-trigger:hover {
+  color: var(--ink);
+  background-color: var(--paper);
+    border: 1px solid var(--line);
+}
+
+.search-inline.is-expanded .search-inline-trigger {
+  opacity: 0;
+  transform: translateX(-12px);
+  pointer-events: none;
+}
+
+/* Expanded field slides in from the right */
+.search-inline-field {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.6rem;
+  background: var(--paper);
+  opacity: 0;
+  transform: translateX(16px);
+  transition:
+    opacity 0.2s ease 0.05s,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+
+}
+
+.search-inline.is-expanded .search-inline-field {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+
+.search-inline-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 0.9rem;
+  color: inherit;
+  min-width: 0;
+}
+
+.search-inline-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  padding: 2px;
+}
+.search-inline-close:hover {
+  opacity: 1;
+}
+
+/* ---- Results panel: slide/fade down ---- */
+.search-inline-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 420px;
+  max-width: 90vw;
+  max-height: 60vh;
+  overflow-y: auto;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  padding: 0.5rem;
+  z-index: 50;
+
+  /* closed state */
+  opacity: 0;
+  transform: translateY(-8px) scale(0.98);
+  transform-origin: top right;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 0.18s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.22s;
+}
+
+.search-inline-panel.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+  visibility: visible;
+  transition:
+    opacity 0.2s ease 0.06s,
+    transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s;
+}
+
+/* ---- Panel internals (same as before) ---- */
+.search-inline-state {
+  padding: 0.75rem;
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.search-inline-group + .search-inline-group {
+  margin-top: 0.5rem;
+}
+
+.search-inline-group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  opacity: 0.6;
+  padding: 0.35rem 0.5rem;
+  margin: 0;
+}
+
+.search-inline-count {
+  margin-left: auto;
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.search-inline-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.search-inline-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  padding: 0.45rem 0.5rem;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+  color: inherit;
+}
+
+.search-inline-result:hover {
+  background: var(--paper);
+}
+
+.search-inline-result-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.search-inline-result-subtitle {
+  font-size: 0.72rem;
+  opacity: 0.6;
+}
+
+.search-inline-result-snippet {
+  font-size: 0.78rem;
+  opacity: 0.8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.search-inline-result-snippet mark {
+  background: var(--highlight, #ffe58a);
+  color: inherit;
+  padding: 0 1px;
+  border-radius: 2px;
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .search-inline-shell,
+  .search-inline-trigger,
+  .search-inline-field,
+  .search-inline-panel {
+    transition: none;
   }
 }

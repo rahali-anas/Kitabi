@@ -38,6 +38,7 @@ import { PowerSystemPage } from "./PowerSystemPage";
 import { StoryDataProvider, useStoryData } from "./StoryData";
 import { StorylinesPage } from "./StorylinesPage";
 import { GoalCard } from "../activity/GoalCard";
+import { SearchInline } from "../SearchInline";
 
 const SECTION_META: Record<
   StorySection,
@@ -319,36 +320,28 @@ function StoryShellInner({ projectId }: { projectId: string }) {
               <span className="running-section">{activeMeta.label}</span>
             </div>
             
-            <div className="running-head-right">
-              <button
-                type="button"
-                className="search-trigger"
-                onClick={() => setSearchOpen(true)}
-              >
-                <Search size={15} strokeWidth={1.7} aria-hidden="true" />
-                <span>Search</span>
-                <kbd>Ctrl F</kbd>
-              </button>
-              <IconButton
-                label="Enter focus mode"
-                onClick={() => {
-                  toggleFocusMode();
-                  setSection("manuscript");
-                }}
-              >
-                <Focus size={17} strokeWidth={1.6} />
-              </IconButton>
-              <IconButton
-                label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
-                onClick={(event) => toggleTheme(clickOrigin(event))}
-              >
-                {theme === "light" ? (
-                  <Moon size={17} strokeWidth={1.6} />
-                ) : (
-                  <Sun size={17} strokeWidth={1.6} />
-                )}
-              </IconButton>
-            </div>
+           <div className="running-head-right">
+  <SearchInline projectId={projectId} />
+  <IconButton
+    label="Enter focus mode"
+    onClick={() => {
+      toggleFocusMode();
+      setSection("manuscript");
+    }}
+  >
+    <Focus size={17} strokeWidth={1.6} />
+  </IconButton>
+  <IconButton
+    label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"}
+    onClick={(event) => toggleTheme(clickOrigin(event))}
+  >
+    {theme === "light" ? (
+      <Moon size={17} strokeWidth={1.6} />
+    ) : (
+      <Sun size={17} strokeWidth={1.6} />
+    )}
+  </IconButton>
+</div>
           </header>
 
           <main className="story-content">

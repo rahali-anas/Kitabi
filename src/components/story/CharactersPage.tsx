@@ -531,7 +531,7 @@ export function CharactersPage() {
               <span className="character-index" aria-hidden="true">
                 {String(index + 1).padStart(2, "0")}
               </span>
-                            <div className="row-actions">
+              <div className="row-actions">
                 <IconButton
                   label={`Edit ${character.name}`}
                   onClick={() => {
